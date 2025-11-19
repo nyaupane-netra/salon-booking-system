@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import {
   createBooking,
   fetchBookedSlots,
@@ -30,6 +31,7 @@ const SalonServiceDetails = ({ salonId }) => {
     const [snackbarOpen, setSnackbarOpen] = useState(false);
 
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [bookingData, setBookingData] = useState({
     services: [],
@@ -106,13 +108,39 @@ const SalonServiceDetails = ({ salonId }) => {
       startTime: formattedStartTime 
     };
     
+    // Calculate total price from selected services
+    // Prices are stored in dollars, need to convert to cents for Stripe
+    const totalPriceInDollars = bookingData.services.reduce((sum, service) => {
+      const servicePrice = service.price || 0;
+      console.log(`Service: ${service.name}, Price (dollars): ${servicePrice}`);
+      return sum + servicePrice;
+    }, 0);
+    
+    // Convert to cents for Stripe (multiply by 100)
+    const totalPrice = Math.round(totalPriceInDollars * 100);
+    
+    console.log("Calculated total price (dollars):", totalPriceInDollars);
+    console.log("Calculated total price (cents):", totalPrice);
+    console.log("Selected services:", bookingData.services);
+    
+    // Create booking preview data for payment page
+    const bookingPreview = {
+      services: bookingData.services,
+      salon: salon.salon,
+      startTime: formattedStartTime,
+      totalPrice: totalPrice,
+    };
+    
     console.log("Sending booking request:", bookingPayload);
+    console.log("Booking preview for payment:", bookingPreview);
     
     dispatch(
       createBooking({
         bookingData: bookingPayload,
         salonId: salonId,
         jwt: localStorage.getItem("jwt"),
+        navigate: navigate,
+        bookingPreview: bookingPreview
       })
     );
     handleCloseModal();

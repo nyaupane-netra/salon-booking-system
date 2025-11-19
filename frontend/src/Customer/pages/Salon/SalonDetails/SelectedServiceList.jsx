@@ -9,6 +9,7 @@ const SelectedServiceList = ({ services, handleRemoveService }) => {
       {services.map((item) => (
         <div key={item.id} className="py-2 px-4 rounded-md bg-slate-100 flex justify-between items-center">
           <h1 className="font-thin">{item.name}</h1>
+          {/* Price is stored in dollars, formatCurrency expects dollars */}
           <p>{formatCurrency(item.price)}</p>
           <IconButton onClick={() => handleRemoveService(item.id)}>
             <Close />

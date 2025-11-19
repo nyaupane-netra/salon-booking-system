@@ -1,12 +1,15 @@
 import React from "react";
 import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
+import ReceiptIcon from "@mui/icons-material/Receipt";
 import { Button } from "@mui/material";
 import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { updateBookingStatus } from "../../../Redux/Booking/action";
 import formatCurrency from "../../../util/formatCurrency";
 
 const BookingCard = ({ booking }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const handleCancelBooking = () => {
     // const status=booking.status==="CANCELLED"?"PENDING":"CANCELLED"
@@ -67,6 +70,16 @@ const BookingCard = ({ booking }) => {
           />
         )}
         <p className="text-center font-bold text-lg text-primary-color">{formatCurrency(booking.totalPrice)}</p>
+        <Button
+          onClick={() => navigate(`/receipt/${booking.id}`)}
+          color="primary"
+          fullWidth
+          variant="outlined"
+          startIcon={<ReceiptIcon />}
+          className="transition-smooth mb-2"
+        >
+          View Receipt
+        </Button>
         <Button
           onClick={handleCancelBooking}
           color="error"

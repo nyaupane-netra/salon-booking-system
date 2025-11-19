@@ -8,6 +8,7 @@ import categoryReducer from "./Category/reducer";
 import reviewReducer from "./Review/reducer";
 import notificationReducer from "./Notifications/reducer";
 import { chartReducer } from "./Chart/reducer";
+import paymentReducer from "./Payment/reducer";
 
 
 
@@ -22,7 +23,8 @@ const rootReducers=combineReducers({
     category:categoryReducer,
     review: reviewReducer,
     notification:notificationReducer,
-    chart:chartReducer
+    chart:chartReducer,
+    payment:paymentReducer
 
 
 

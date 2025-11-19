@@ -25,6 +25,11 @@ public class PaymentOrder {
 
     private String paymentLinkId;
 
+    // Stripe PaymentIntent ID for refunds
+    private String stripePaymentIntentId;
+    
+    // Last 4 digits of the card used
+    private String cardLast4;
 
     private Long userId;
 

@@ -27,12 +27,12 @@ public class KeycloakUserService {
 
     private static final String TOKEN_URL = KEYCLOAK_BASE_URL+"/realms/master/protocol/openid-connect/token";
     private static final String CLIENT_ID = "salon-booking-client"; // Replace with your client ID
-    private static final String CLIENT_SECRET = "OJnM2xZuXpBqmVFSOYryxRBt97PKwinj"; // Replace with your actual client secret from Keycloak
+    private static final String CLIENT_SECRET = "CTc3dfkxfbsYxcVN9hwwuuQkbUWzklNT"; // Replace with your actual client secret from Keycloak
     private static final String GRANT_TYPE = "password";
     private static final String scope = "openid email profile"; // Adjust grant type if necessary
     private static final String username = "admin@gmail.com";
     private static final String password = "admin";
-    private static  final String clientId = "b3d8d6a2-ff53-48f4-be05-a37154cb181b";
+    private static  final String clientId = "3706d222-89a6-48a7-80dd-5491219f30f4";
 
     private final RestTemplate restTemplate;
 

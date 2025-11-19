@@ -27,7 +27,7 @@ import api from "../../config/api";
 
 const API_BASE_URL = "/api/bookings";
 
-export const createBooking = ({jwt, salonId, bookingData}) => async (dispatch) => {
+export const createBooking = ({jwt, salonId, bookingData, navigate, bookingPreview}) => async (dispatch) => {
   dispatch({ type: CREATE_BOOKING_REQUEST });
   try {
     const { data } = await api.post(
@@ -35,11 +35,79 @@ export const createBooking = ({jwt, salonId, bookingData}) => async (dispatch) =
       bookingData,
       {
         headers: { Authorization: `Bearer ${jwt}` },
-        params: { salonId, paymentMethod:"RAZORPAY" },
+        params: { salonId, paymentMethod:"STRIPE" },
       }
     );
-    window.location.href=data.payment_link_url
-    console.log(" create booking ", data)
+    console.log(" create booking response:", data);
+    
+    // The response contains PaymentLinkResponse which doesn't have booking ID
+    // We need to fetch the booking ID from the backend or use another method
+    // For now, we'll need to get it from the PaymentOrder or fetch most recent booking
+    // But since PaymentOrder is created during booking creation, we can query it
+    // However, the simplest approach is to fetch the most recent booking after creation
+    
+    // Fetch the booking ID from the most recent booking for this user
+    let bookingId = null;
+    try {
+      const bookingsResponse = await api.get(`${API_BASE_URL}/customer`, {
+        headers: { Authorization: `Bearer ${jwt}` }
+      });
+      if (bookingsResponse.data && Array.isArray(bookingsResponse.data) && bookingsResponse.data.length > 0) {
+        // Get the most recent booking (assuming they're sorted by creation time, or get the first one)
+        // Or find by matching salonId and startTime
+        const matchingBooking = bookingsResponse.data.find(
+          b => b.salonId === salonId && 
+          b.startTime === bookingData.startTime
+        );
+        if (matchingBooking) {
+          bookingId = matchingBooking.id;
+          console.log("Found booking ID from recent bookings:", bookingId);
+        } else if (bookingsResponse.data.length > 0) {
+          // Fallback: use the first/most recent booking
+          bookingId = bookingsResponse.data[0].id;
+          console.log("Using most recent booking ID:", bookingId);
+        }
+      }
+    } catch (error) {
+      console.error("Failed to fetch booking ID:", error);
+    }
+    
+    // Use the totalPrice from bookingPreview (already converted to cents in SalonServiceDetails)
+    // If not available, calculate from services (convert dollars to cents)
+    let totalPriceInCents = bookingPreview?.totalPrice || 0;
+    if (!totalPriceInCents && bookingPreview?.services) {
+      const totalPriceInDollars = bookingPreview.services.reduce((sum, service) => sum + (service.price || 0), 0);
+      totalPriceInCents = Math.round(totalPriceInDollars * 100);
+    }
+    
+    // Create booking object for payment page using preview data
+    const bookingForPayment = {
+      id: bookingId || bookingPreview?.id || null, // Use fetched booking ID
+      services: bookingPreview?.services || [],
+      salon: bookingPreview?.salon || null,
+      salonId: salonId, // Add salonId to booking object
+      startTime: bookingData.startTime,
+      endTime: bookingPreview?.endTime || null,
+      totalPrice: totalPriceInCents, // Price in cents
+      status: "PENDING"
+    };
+    
+    console.log("Booking for payment:", bookingForPayment);
+    
+    // Navigate to payment page with booking data
+    if (navigate) {
+      navigate("/payment", { 
+        state: { 
+          booking: bookingForPayment
+        } 
+      });
+    } else {
+      // Fallback to old behavior if navigate is not available
+      if (data.payment_link_url) {
+        window.location.href = data.payment_link_url;
+      }
+    }
+    
     dispatch({ type: CREATE_BOOKING_SUCCESS, payload: data });
   } catch (error) {
     console.log("error creating booking ",error)

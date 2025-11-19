@@ -233,6 +233,18 @@ public class BookingController {
 
         Booking updatedBooking = bookingService.updateBookingStatus(bookingId, status);
 
+        // If booking is being cancelled, process refund
+        if (status == BookingStatus.CANCELLED) {
+            try {
+                ResponseEntity<?> refundResponse = paymentService.refundPayment(bookingId);
+                System.out.println("Refund processed for booking " + bookingId + ": " + refundResponse.getBody());
+            } catch (Exception e) {
+                // Log error but don't fail the booking cancellation
+                System.err.println("Failed to process refund for booking " + bookingId + ": " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
+
         Set<ServiceOfferingDTO> offeringDTOS=serviceOfferingService
                 .getServicesByIds(updatedBooking.getServiceIds()).getBody();
 

@@ -8,6 +8,7 @@ import com.zosh.payload.dto.BookingDTO;
 import com.zosh.payload.response.PaymentLinkResponse;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -22,4 +23,7 @@ public interface PaymentFeignClient {
             @RequestBody Booking booking,
             @RequestParam PaymentMethod paymentMethod) throws UserException,
             RazorpayException;
+    
+    @PostMapping("/api/payments/refund/{bookingId}")
+    public ResponseEntity<?> refundPayment(@PathVariable Long bookingId);
 }

@@ -72,7 +72,7 @@ razorpay:
 
 stripe:
   api:
-    key: YOUR_STRIPE_API_KEY_HERE
+    key: sk_test_51SUu8TRE3SLK7aGp3jK6hOMuCCTiPLkQOFiENx7YZbwWEjxXpa7lWARgYAcnXiuGYTmE88QyaGYtYQqULtVu1uu000kvmlWyef
 
 
 eureka:

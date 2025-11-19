@@ -9,9 +9,11 @@ export const formatCurrency = (amount) => {
   }
   // Format to 2 decimal places if needed
   const formattedAmount = Number(amount).toFixed(2);
-  // Remove trailing zeros and decimal point if not needed
+  // Remove trailing zeros but keep the leading zero for amounts less than 1
   const cleanAmount = formattedAmount.replace(/\.?0+$/, '');
-  return `$${cleanAmount}`;
+  // If result starts with decimal point, add leading zero
+  const finalAmount = cleanAmount.startsWith('.') ? '0' + cleanAmount : cleanAmount;
+  return `$${finalAmount}`;
 };
 
 /**

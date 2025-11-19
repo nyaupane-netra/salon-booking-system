@@ -31,4 +31,10 @@ public interface PaymentService {
 
     String createStripePaymentLink(UserDTO user, Long Amount,
                                             Long orderId) throws StripeException;
+    
+    PaymentOrder saveStripePaymentOrder(Long bookingId, String paymentIntentId, Long amount, Long userId, Long salonId, String cardLast4) throws Exception;
+    
+    PaymentOrder refundPayment(Long bookingId) throws StripeException, Exception;
+    
+    PaymentOrder getPaymentOrderByBookingId(Long bookingId) throws Exception;
 }
